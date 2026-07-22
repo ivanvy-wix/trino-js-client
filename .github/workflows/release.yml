@@ -15,9 +15,6 @@ jobs:
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
       # Writes token to .yarnrc.yml
-      - name: Setup NPM auth token
-        run: |
-          echo npmAuthToken: "${NODE_AUTH_TOKEN}" >> ./.yarnrc.yml
+      - run: npm stage publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - run: yarn publish
