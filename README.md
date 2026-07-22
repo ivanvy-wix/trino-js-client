@@ -40,6 +40,22 @@ const trino: Trino = Trino.create({
 });
 ```
 
+With custom transport:
+
+```typescript
+const trino: Trino = Trino.create({
+  catalog: 'tpcds',
+  schema: 'sf100000',
+  auth: new BasicAuth('test'),
+  transport: {
+    fetch(url: string, options: object): Promise<Response> {
+      // note, that the url of the first request doesn’t include the host
+      return fetch(url, options);
+    }
+  }
+})
+```
+
 ### Submit a query
 
 ```typescript

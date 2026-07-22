@@ -9,15 +9,16 @@ export type SecureContextOptions = tls.SecureContextOptions & {
   readonly rejectUnauthorized?: boolean;
 };
 
-export function defaultTransport(ssl?: SecureContextOptions): Transport {
+export function defaultTransport(baseUrl: string, ssl?: SecureContextOptions): Transport {
   const dispatcher: Dispatcher | undefined = ssl ? new Agent({connect: ssl}) : undefined;
   return {
-    fetch(resource: string, options: RequestInit): Promise<Response> {
+    fetch(url: string, options: RequestInit): Promise<Response> {
+      const reqUrl = new URL(url, baseUrl).toString();
       const customOptions: RequestInit & {dispatcher?: Dispatcher} = options;
       if (dispatcher) {
         customOptions.dispatcher = dispatcher;
       }
-      return fetch(resource, customOptions);
+      return fetch(reqUrl, customOptions);
     }
   }
 }
@@ -214,7 +215,6 @@ export class Client {
   private headers: HeaderBag;
 
   private constructor(
-    private readonly baseURL: string,
     initialHeaders: HeaderBag,
     private readonly transport: Transport,
     private readonly options: ConnectionOptions
@@ -223,8 +223,6 @@ export class Client {
   }
 
   static create(options: ConnectionOptions): Client {
-    const baseURL = options.server ?? DEFAULT_SERVER;
-
     const headers: HeaderBag = {
       [TRINO_USER_HEADER]: DEFAULT_USER,
       [TRINO_SOURCE_HEADER]: options.source ?? DEFAULT_SOURCE,
@@ -249,9 +247,9 @@ export class Client {
       headers.Authorization = `Bearer ${jwt.jwt}`;
     }
 
-    const transport = options.transport ?? defaultTransport();
+    const transport = options.transport ?? defaultTransport(options.server ?? DEFAULT_SERVER);
 
-    return new Client(baseURL, cleanHeaders(headers), transport, options);
+    return new Client(cleanHeaders(headers), transport, options);
   }
 
   /**
@@ -260,7 +258,6 @@ export class Client {
    * @returns The response data.
    */
   async request<T>(cfg: RequestConfig): Promise<T> {
-    const url = new URL(cfg.url, this.baseURL).toString();
     const mergedHeaders: HeaderBag = {
       ...this.headers,
       ...(cfg.headers ?? {}),
@@ -274,7 +271,7 @@ export class Client {
       init.body = cfg.body;
     }
 
-    const response = await this.transport.fetch(url, init);
+    const response = await this.transport.fetch(cfg.url, init);
     if (!response.ok) {
       const text = await response.text();
       throw new Error(`Trino ${response.status}: ${text}`);

@@ -201,8 +201,9 @@ describe('trino', () => {
       schema: 'sf100000',
       auth: new JwtAuth('test-jwt-token'),
       transport: {
-        fetch(resource: string, options: object): Promise<Response> {
-          return fetch(resource, options);
+        fetch(url: string, options: object): Promise<Response> {
+          const reqUrl = new URL(url, 'http://localhost:8080').toString();
+          return fetch(reqUrl, options);
         }
       }
     });
