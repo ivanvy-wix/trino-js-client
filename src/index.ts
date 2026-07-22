@@ -34,6 +34,11 @@ export class BasicAuth implements Auth {
   constructor(readonly username: string, readonly password?: string) {}
 }
 
+export class JwtAuth implements Auth {
+  readonly type: AuthType = 'bearer';
+  constructor(readonly jwt: string) {}
+}
+
 export type Session = {[key: string]: string};
 
 export type ExtraCredential = {[key: string]: string};
@@ -188,7 +193,7 @@ const toFetchHeaders = (headers: HeaderBag): Record<string, string> => {
 };
 
 /* It's a wrapper around fetch that adds some Trino specific headers to the requests */
-class Client {
+export class Client {
   private headers: HeaderBag;
 
   private constructor(
@@ -225,6 +230,9 @@ class Client {
       ).toString('base64');
       headers['Authorization'] = `Basic ${token}`;
       headers[TRINO_USER_HEADER] = basic.username;
+    } else if (options.auth && options.auth.type === 'bearer') {
+      const jwt: JwtAuth = <JwtAuth>options.auth;
+      headers.Authorization = `Bearer ${jwt.jwt}`;
     }
 
     return new Client(baseURL, dispatcher, cleanHeaders(headers), options);
