@@ -1,6 +1,27 @@
 import {Agent, type Dispatcher} from 'undici';
 import * as tls from 'tls';
 
+export interface Transport {
+  fetch(resource: string, options: object): Promise<Response>
+}
+
+export type SecureContextOptions = tls.SecureContextOptions & {
+  readonly rejectUnauthorized?: boolean;
+};
+
+export function defaultTransport(ssl?: SecureContextOptions): Transport {
+  const dispatcher: Dispatcher | undefined = ssl ? new Agent({connect: ssl}) : undefined;
+  return {
+    fetch(resource: string, options: RequestInit): Promise<Response> {
+      const customOptions: RequestInit & {dispatcher?: Dispatcher} = options;
+      if (dispatcher) {
+        customOptions.dispatcher = dispatcher;
+      }
+      return fetch(resource, customOptions);
+    }
+  }
+}
+
 const DEFAULT_SERVER = 'http://localhost:8080';
 const DEFAULT_SOURCE = 'trino-js-client';
 const DEFAULT_USER = process.env.USER;
@@ -53,10 +74,6 @@ export type RequestHeaders = {
   [key: string]: string;
 }
 
-export type SecureContextOptions = tls.SecureContextOptions & {
-  readonly rejectUnauthorized?: boolean;
-};
-
 export type ConnectionOptions = {
   readonly server?: string;
   readonly source?: string;
@@ -65,8 +82,8 @@ export type ConnectionOptions = {
   readonly auth?: Auth;
   readonly session?: Session;
   readonly extraCredential?: ExtraCredential;
-  readonly ssl?: SecureContextOptions;
   readonly extraHeaders?: RequestHeaders;
+  readonly transport?: Transport;
 };
 
 export type QueryStage = {
@@ -198,8 +215,8 @@ export class Client {
 
   private constructor(
     private readonly baseURL: string,
-    private readonly dispatcher: Dispatcher | undefined,
     initialHeaders: HeaderBag,
+    private readonly transport: Transport,
     private readonly options: ConnectionOptions
   ) {
     this.headers = initialHeaders;
@@ -207,9 +224,6 @@ export class Client {
 
   static create(options: ConnectionOptions): Client {
     const baseURL = options.server ?? DEFAULT_SERVER;
-    const dispatcher = options.ssl
-      ? new Agent({connect: options.ssl})
-      : undefined;
 
     const headers: HeaderBag = {
       [TRINO_USER_HEADER]: DEFAULT_USER,
@@ -235,7 +249,9 @@ export class Client {
       headers.Authorization = `Bearer ${jwt.jwt}`;
     }
 
-    return new Client(baseURL, dispatcher, cleanHeaders(headers), options);
+    const transport = options.transport ?? defaultTransport();
+
+    return new Client(baseURL, cleanHeaders(headers), transport, options);
   }
 
   /**
@@ -250,18 +266,15 @@ export class Client {
       ...(cfg.headers ?? {}),
     };
 
-    const init: RequestInit & {dispatcher?: Dispatcher} = {
+    const init: RequestInit = {
       method: cfg.method ?? 'GET',
       headers: toFetchHeaders(mergedHeaders),
     };
     if (cfg.body !== undefined) {
       init.body = cfg.body;
     }
-    if (this.dispatcher) {
-      init.dispatcher = this.dispatcher;
-    }
 
-    const response = await fetch(url, init);
+    const response = await this.transport.fetch(url, init);
     if (!response.ok) {
       const text = await response.text();
       throw new Error(`Trino ${response.status}: ${text}`);

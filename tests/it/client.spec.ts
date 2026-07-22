@@ -194,4 +194,23 @@ describe('trino', () => {
     const actualAuth = client['headers']?.Authorization;
     expect(actualAuth).toBe('Bearer test-jwt-token');
   });
+
+  test.concurrent('Check custom transport', async () => {
+    const trino = Trino.create({
+      catalog: 'tpcds',
+      schema: 'sf100000',
+      auth: new JwtAuth('test-jwt-token'),
+      transport: {
+        fetch(resource: string, options: object): Promise<Response> {
+          return fetch(resource, options);
+        }
+      }
+    });
+    const iter = await trino.query(singleCustomerQuery);
+    const data = await iter
+      .map(r => r.data ?? [])
+      .fold<QueryData[]>([], (row, acc) => [...acc, ...row]);
+
+    expect(data).toHaveLength(limit);
+  });
 });
