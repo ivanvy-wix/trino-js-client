@@ -1,6 +1,6 @@
 # trino-js-client
 
-A [Trino](https://trino.io) client for [Node.js](https://nodejs.org/).
+A (personal fork of) [Trino](https://trino.io) client for [Node.js](https://nodejs.org/).
 
 Join us on [Trino Slack](https://trino.io/slack) in
 [#core-dev](https://trinodb.slack.com/archives/C07ABNN828M) to discuss and help
@@ -27,8 +27,7 @@ this project.
 
 ## Usage
 
-For additional info on all available methods and types [have a look at the
-`API` documentation](https://trinodb.github.io/trino-js-client/).
+For additional info on all available methods and types check the source code.
 
 ### Create a Trino client
 
@@ -68,7 +67,7 @@ const data: QueryData[] = await iter
 ## Examples
 
 More usage examples can be found in the
-[integration tests](https://github.com/trinodb/trino-js-client/blob/main/tests/it/client.spec.ts).
+[integration tests](https://github.com/ivanvy-wix/trino-js-client/blob/main/tests/it/client.spec.ts).
 
 ## Build
 
