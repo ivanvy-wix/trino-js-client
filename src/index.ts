@@ -26,6 +26,7 @@ export function defaultTransport(baseUrl: string, ssl?: SecureContextOptions): T
 const DEFAULT_SERVER = 'http://localhost:8080';
 const DEFAULT_SOURCE = 'trino-js-client';
 const DEFAULT_USER = process.env.USER;
+const DEFAULT_USER_AGENT = '@ivanvy-wix trino-client/0.2';
 
 // Trino headers
 const TRINO_HEADER_PREFIX = 'X-Trino-';
@@ -224,6 +225,7 @@ export class Client {
 
   static create(options: ConnectionOptions): Client {
     const headers: HeaderBag = {
+      'User-Agent': DEFAULT_USER_AGENT,
       [TRINO_USER_HEADER]: DEFAULT_USER,
       [TRINO_SOURCE_HEADER]: options.source ?? DEFAULT_SOURCE,
       [TRINO_CATALOG_HEADER]: options.catalog,

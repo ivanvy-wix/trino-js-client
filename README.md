@@ -44,9 +44,10 @@ With custom transport:
 
 ```typescript
 const trino: Trino = Trino.create({
+  source: 'my-awesome-app',
   catalog: 'tpcds',
   schema: 'sf100000',
-  auth: new BasicAuth('test'),
+  auth: new JwtAuth('eyJhbGciO...'),
   transport: {
     fetch(url: string, options: object): Promise<Response> {
       // note, that the url of the first request doesn’t include the host
