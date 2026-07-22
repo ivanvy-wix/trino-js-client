@@ -50,6 +50,6 @@
     "build": "tsc --project tsconfig.build.json",
     "test:it": "jest --testPathPatterns tests/it",
     "test:lint": "eslint . --flag unstable_ts_config",
-    "publish": "yarn build && yarn npm publish"
+    "publish": "yarn build && yarn npm publish --access public"
   }
 }

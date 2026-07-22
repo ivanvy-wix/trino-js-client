@@ -14,7 +14,8 @@ jobs:
           registry-url: "https://registry.npmjs.org"
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
-      # Writes token to .yarnrc.yml
-      - run: npm publish --access public
+      - run: |
+          yarn config set npmAuthToken "$NODE_AUTH_TOKEN"
+          yarn publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
