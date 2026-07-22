@@ -1,7 +1,7 @@
 {
   "version": "0.2.9",
-  "name": "trino-client",
-  "description": "Trino client library",
+  "name": "@ivanvy-wix/trino-client",
+  "description": "Trino client library (fork)",
   "author": {
     "name": "Trino Javascript contributors",
     "email": "general@trino.io",
@@ -14,15 +14,15 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/trinodb/trino-js-client.git"
+    "url": "https://github.com/ivanvy-wix/trino-js-client.git"
   },
-  "homepage": "https://trinodb.github.io/trino-js-client",
+  "homepage": "https://github.com/ivanvy-wix/trino-js-client",
   "bugs": {
-    "url": "https://github.com/trinodb/trino-js-client/issues"
+    "url": "https://github.com/ivanvy-wix/trino-js-client/issues"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "packageManager": "yarn@3.2.1",
+  "packageManager": "yarn@4.17.1",
   "license": "Apache-2.0",
   "files": [
     "dist"
